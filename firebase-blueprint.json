@@ -1,0 +1,738 @@
+{
+  "entities": {
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A private real-time direct message thread between participants",
+      "type": "object",
+      "properties": {
+        "participantIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "User UIDs participating in this conversation"
+        },
+        "participantUsernames": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Usernames participating in this conversation"
+        },
+        "participantAvatarUrls": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Avatar URLs aligned with participants in this conversation"
+        },
+        "lastMessage": {
+          "type": "string",
+          "description": "Snippet of the most recent message"
+        },
+        "lastMessageSenderId": {
+          "type": "string",
+          "description": "UID of the user who sent the last message"
+        },
+        "lastMessageSenderUsername": {
+          "type": "string",
+          "description": "Username of the user who sent the last message"
+        },
+        "lastMessageTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last message"
+        },
+        "isEncrypted": {
+          "type": "boolean",
+          "description": "Whether the conversation uses end-to-end encryption"
+        },
+        "encryptionVersion": {
+          "type": "string",
+          "description": "E2EE protocol identifier (e.g. e2ee-v1)"
+        },
+        "lastMessageCiphertext": {
+          "type": "string",
+          "description": "AES-GCM ciphertext of the most recent message"
+        },
+        "lastMessageIv": {
+          "type": "string",
+          "description": "Base64 initialization vector for the most recent message ciphertext"
+        },
+        "participantPublicKeys": {
+          "type": "object",
+          "description": "Map of participant UID to ECDH P-256 public key"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when conversation was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when conversation was last updated"
+        }
+      },
+      "required": ["participantIds", "createdAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "A single private direct message within a conversation",
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "description": "Identifier of the parent conversation"
+        },
+        "senderId": {
+          "type": "string",
+          "description": "UID of the message author"
+        },
+        "senderUsername": {
+          "type": "string",
+          "description": "Username of the message author"
+        },
+        "senderAvatarUrl": {
+          "type": "string",
+          "description": "Avatar URL of the message author"
+        },
+        "text": {
+          "type": "string",
+          "description": "Message text content or opaque encrypted placeholder"
+        },
+        "ciphertext": {
+          "type": "string",
+          "description": "Base64 AES-GCM encrypted message payload"
+        },
+        "iv": {
+          "type": "string",
+          "description": "Base64 initialization vector for AES-GCM decryption"
+        },
+        "encryptionVersion": {
+          "type": "string",
+          "description": "E2EE protocol identifier"
+        },
+        "senderPublicKey": {
+          "type": "string",
+          "description": "Sender ECDH P-256 public key at send time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when message was sent"
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Whether message has been seen by recipient"
+        }
+      },
+      "required": ["conversationId", "senderId", "text", "createdAt", "read"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Public user profile with followers/following counts searchable by username",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "bio": { "type": "string" },
+        "followersCount": { "type": "integer" },
+        "followingCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["username", "followersCount", "followingCount"]
+    },
+    "FollowingRecord": {
+      "title": "FollowingRecord",
+      "description": "Directed follow relationship edge stored under /users/{userId}/following/{followingId}",
+      "type": "object",
+      "properties": {
+        "targetUserId": { "type": "string" },
+        "targetUsername": { "type": "string" },
+        "targetDisplayName": { "type": "string" },
+        "targetAvatarUrl": { "type": "string" },
+        "followedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUserId", "targetUsername", "followedAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "A comment authored on a post and persisted in Cloud Firestore",
+      "type": "object",
+      "properties": {
+        "postId": {
+          "type": "string",
+          "description": "Identifier of the parent post"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the comment author"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Username or display name of the comment author"
+        },
+        "authorAvatarUrl": {
+          "type": "string",
+          "description": "Avatar URL of the comment author"
+        },
+        "text": {
+          "type": "string",
+          "description": "Comment body text"
+        },
+        "likesCount": {
+          "type": "integer",
+          "description": "Total number of likes on the comment"
+        },
+        "reactions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of emoji reactions attached to the comment"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the comment was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the comment was last updated"
+        }
+      },
+      "required": ["postId", "userId", "authorName", "text", "createdAt"]
+    },
+    "EphemeralStory": {
+      "title": "EphemeralStory",
+      "description": "A 15-second photo/video Story persisted in Firestore with a 24-hour TTL expiration timestamp",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the story creator"
+        },
+        "username": {
+          "type": "string",
+          "description": "Creator username"
+        },
+        "userAvatarUrl": {
+          "type": "string",
+          "description": "Creator avatar URL"
+        },
+        "mediaUrl": {
+          "type": "string",
+          "description": "Media URI, URL, or compact preview reference for the story"
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "Optional thumbnail URL or preview reference"
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["photo", "video"],
+          "description": "Whether the ephemeral story is a photo or up to 15-second video"
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Story playback duration in seconds (1 to 15)"
+        },
+        "caption": {
+          "type": "string",
+          "description": "Optional caption overlaid on the story"
+        },
+        "filterName": {
+          "type": "string",
+          "description": "Selected visual filter preset name"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the story was published"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore TTL expiration timestamp (24 hours after createdAt)"
+        }
+      },
+      "required": ["userId", "username", "mediaUrl", "mediaType", "durationSeconds", "createdAt", "expiresAt"]
+    },
+    "FcmTokenRegistration": {
+      "title": "FcmTokenRegistration",
+      "description": "Device Firebase Cloud Messaging registration token and subscribed alert topics per user",
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "description": "FCM registration token for push delivery"
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android"],
+          "description": "Client device platform"
+        },
+        "topics": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Subscribed FCM notification topics (likes, comments, follows, messages)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest token registration or topic preference update"
+        }
+      },
+      "required": ["token", "platform", "updatedAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "Real-time notification event for likes, comments, and follows delivered via Firestore & FCM",
+      "type": "object",
+      "properties": {
+        "recipientId": {
+          "type": "string",
+          "description": "UID of the user receiving the notification"
+        },
+        "senderId": {
+          "type": "string",
+          "description": "UID of the user whose action triggered the notification"
+        },
+        "senderUsername": {
+          "type": "string",
+          "description": "Username of the triggering actor"
+        },
+        "senderAvatarUrl": {
+          "type": "string",
+          "description": "Avatar URL of the triggering actor"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["like", "comment", "follow", "message", "story_reaction"],
+          "description": "Notification category driving FCM channel routing and deep links"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short notification alert headline"
+        },
+        "body": {
+          "type": "string",
+          "description": "Notification alert body text"
+        },
+        "targetId": {
+          "type": "string",
+          "description": "Target post ID, conversation ID, or username for deep-linking"
+        },
+        "targetPostImageUrl": {
+          "type": "string",
+          "description": "Optional post thumbnail URL for Activity feed previews"
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Whether the recipient has viewed or dismissed the notification"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the notification event occurred"
+        }
+      },
+      "required": ["recipientId", "senderId", "senderUsername", "type", "title", "body", "read", "createdAt"]
+    },
+    "BlockedUserRecord": {
+      "title": "BlockedUserRecord",
+      "description": "Per-user block relationship stored under /users/{userId}/blocked/{blockedUserId} preventing blocked users from viewing posts or interacting with profile",
+      "type": "object",
+      "properties": {
+        "targetUserId": {
+          "type": "string",
+          "description": "Canonical user ID of the blocked account"
+        },
+        "targetUsername": {
+          "type": "string",
+          "description": "Username of the blocked account"
+        },
+        "targetDisplayName": {
+          "type": "string",
+          "description": "Display name of the blocked account"
+        },
+        "targetAvatarUrl": {
+          "type": "string",
+          "description": "Avatar URL of the blocked account"
+        },
+        "blockedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account was blocked"
+        }
+      },
+      "required": ["targetUserId", "targetUsername", "blockedAt"]
+    },
+    "UserPost": {
+      "title": "UserPost",
+      "description": "User-authored post stored under /users/{userId}/posts/{postId} with Firestore security enforcement hiding posts from blocked users",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the post author"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Author username"
+        },
+        "authorAvatarUrl": {
+          "type": "string",
+          "description": "Author avatar URL"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Post photo URL or URI"
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["photo", "video"],
+          "description": "Whether the feed post contains a photo or a CameraX-captured video"
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "Optional video URI or URL when mediaType is video"
+        },
+        "caption": {
+          "type": "string",
+          "description": "Post caption text"
+        },
+        "location": {
+          "type": "string",
+          "description": "Optional post location label"
+        },
+        "likesCount": {
+          "type": "integer",
+          "description": "Total number of likes"
+        },
+        "filterId": {
+          "type": "string",
+          "description": "Applied photo filter preset identifier"
+        },
+        "filterIntensity": {
+          "type": "number",
+          "description": "Filter intensity from 0.0 to 1.0"
+        },
+        "hashtags": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Normalized lowercase hashtags extracted from post caption"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when post was created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when post was last updated"
+        }
+      },
+      "required": ["userId", "authorName", "imageUrl", "likesCount", "createdAt"]
+    },
+    "LiveStream": {
+      "title": "LiveStream",
+      "description": "An active or recently ended real-time live video broadcast hosted by a creator",
+      "type": "object",
+      "properties": {
+        "hostUserId": { "type": "string" },
+        "hostUsername": { "type": "string" },
+        "hostAvatarUrl": { "type": "string" },
+        "title": { "type": "string" },
+        "isLive": { "type": "boolean" },
+        "viewerCount": { "type": "integer" },
+        "likesCount": { "type": "integer" },
+        "streamUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "endedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostUserId", "hostUsername", "title", "isLive", "viewerCount", "likesCount", "startedAt"]
+    },
+    "LiveComment": {
+      "title": "LiveComment",
+      "description": "A real-time chat message or reaction sent during a live video broadcast",
+      "type": "object",
+      "properties": {
+        "liveStreamId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderUsername": { "type": "string" },
+        "senderAvatarUrl": { "type": "string" },
+        "text": { "type": "string" },
+        "isReaction": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["liveStreamId", "senderId", "senderUsername", "text", "createdAt"]
+    },
+    "PostLikeState": {
+      "title": "PostLikeState",
+      "description": "Per-user boolean like status for a post stored under /users/{userId}/likedPosts/{postId}",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "description": "Identifier of the liked or unliked post" },
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user" },
+        "liked": { "type": "boolean", "description": "Whether the current user likes this post" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of the latest toggle" }
+      },
+      "required": ["postId", "userId", "liked", "updatedAt"]
+    },
+    "PostLikeCounter": {
+      "title": "PostLikeCounter",
+      "description": "Shared real-time post like counter stored under /posts/{postId}",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "description": "Identifier of the post" },
+        "likesCount": { "type": "integer", "description": "Aggregate real-time number of likes for the post" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of the latest counter update" }
+      },
+      "required": ["postId", "likesCount", "updatedAt"]
+    },
+    "HashtagPost": {
+      "title": "HashtagPost",
+      "description": "Publicly searchable post indexed by normalized lowercase hashtags stored under /hashtagPosts/{postId}",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the post author" },
+        "authorName": { "type": "string", "description": "Author username" },
+        "authorAvatarUrl": { "type": "string", "description": "Author avatar URL" },
+        "imageUrl": { "type": "string", "description": "Post photo URL or URI" },
+        "mediaType": { "type": "string", "enum": ["photo", "video"], "description": "Post media type" },
+        "videoUrl": { "type": "string", "description": "Optional video URL when mediaType is video" },
+        "caption": { "type": "string", "description": "Post caption containing hashtags" },
+        "location": { "type": "string", "description": "Optional post location label" },
+        "hashtags": { "type": "array", "items": { "type": "string" }, "description": "Normalized lowercase hashtags for array-contains queries" },
+        "likesCount": { "type": "integer", "description": "Total number of likes" },
+        "filterId": { "type": "string", "description": "Applied photo filter preset identifier" },
+        "filterIntensity": { "type": "number", "description": "Filter intensity from 0.0 to 1.0" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when post was created" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when post was last updated" }
+      },
+      "required": ["userId", "authorName", "imageUrl", "hashtags", "likesCount", "createdAt"]
+    },
+    "StoryReaction": {
+      "title": "StoryReaction",
+      "description": "Quick emoji reaction sent by a viewer on an ephemeral story stored under /stories/{storyId}/reactions/{reactionId}",
+      "type": "object",
+      "properties": {
+        "storyId": { "type": "string", "description": "Identifier of the parent story" },
+        "storyAuthorId": { "type": "string", "description": "Canonical user ID of the story creator" },
+        "storyAuthorUsername": { "type": "string", "description": "Username of the story creator" },
+        "senderId": { "type": "string", "description": "Firebase Auth UID of the reacting user" },
+        "senderUsername": { "type": "string", "description": "Username of the reacting user" },
+        "senderAvatarUrl": { "type": "string", "description": "Avatar URL of the reacting user" },
+        "emoji": { "type": "string", "description": "Quick reaction emoji character(s)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when the reaction was sent" }
+      },
+      "required": ["storyId", "storyAuthorId", "storyAuthorUsername", "senderId", "senderUsername", "emoji", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized reviewer document granting admin access to reward approvals and pool inspection",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "description": "Administrator role identifier" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when admin access was granted" }
+      },
+      "required": ["role", "createdAt"]
+    },
+    "CreatorReel": {
+      "title": "CreatorReel",
+      "description": "Server-tracked Reel document holding verified eligible view counts and Creator Rewards status",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "Firebase Auth UID of the Reel creator" },
+        "caption": { "type": "string", "description": "Reel caption" },
+        "thumbnailUrl": { "type": "string", "description": "Reel preview thumbnail URL" },
+        "eligibleViews": { "type": "integer", "description": "Verified eligible view count toward the 1,000,000 view milestone" },
+        "rewardStatus": { "type": "string", "description": "Milestone reward state (none, pending_review, approved, rejected)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when the Reel was published" }
+      },
+      "required": ["ownerUid", "eligibleViews"]
+    },
+    "CreatorReward": {
+      "title": "CreatorReward",
+      "description": "Approved creator reward payout record stored under /users/{userId}/creatorRewards/{reelId}",
+      "type": "object",
+      "properties": {
+        "reelId": { "type": "string", "description": "Identifier of the Reel that achieved the milestone" },
+        "amountPaise": { "type": "integer", "description": "Reward amount in paise (e.g. 200000 for ₹2000)" },
+        "status": { "type": "string", "description": "Wallet availability state (available, paid)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when the reward was credited" }
+      },
+      "required": ["reelId", "amountPaise", "status", "createdAt"]
+    },
+    "RewardRequest": {
+      "title": "RewardRequest",
+      "description": "Milestone review request created atomically by Cloud Functions when a Reel reaches 1,000,000 eligible views",
+      "type": "object",
+      "properties": {
+        "reelId": { "type": "string", "description": "Reel ID associated with this reward request" },
+        "creatorUid": { "type": "string", "description": "Firebase Auth UID of the requesting creator" },
+        "rewardPaise": { "type": "integer", "description": "Requested payout in paise (200000)" },
+        "status": { "type": "string", "description": "Review status (pending_review, approved, rejected)" },
+        "eligibleViewsAtRequest": { "type": "integer", "description": "Eligible view count verified at request time" },
+        "reason": { "type": "string", "description": "Optional rejection reason supplied by reviewer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when the request was submitted" },
+        "reviewedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when an admin reviewed the request" }
+      },
+      "required": ["reelId", "creatorUid", "rewardPaise", "status", "eligibleViewsAtRequest", "createdAt"]
+    },
+    "RewardPool": {
+      "title": "RewardPool",
+      "description": "Server-managed ad revenue pool tracking available and reserved creator reward funds",
+      "type": "object",
+      "properties": {
+        "availablePaise": { "type": "integer", "description": "Unallocated ad revenue available in paise" },
+        "reservedPaise": { "type": "integer", "description": "Funds reserved for pending reward review requests in paise" },
+        "totalDisbursedPaise": { "type": "integer", "description": "Cumulative approved rewards disbursed from the ad revenue pool" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of the last pool balance update" }
+      },
+      "required": ["availablePaise", "reservedPaise", "updatedAt"]
+    },
+    "WalletSummary": {
+      "title": "WalletSummary",
+      "description": "Server-managed creator reward wallet balance stored at /users/{userId}/wallet/summary",
+      "type": "object",
+      "properties": {
+        "availablePaise": { "type": "integer", "description": "Withdrawable balance in paise" },
+        "pendingWithdrawalPaise": { "type": "integer", "description": "Balance locked in pending withdrawal requests in paise" },
+        "paidTotalPaise": { "type": "integer", "description": "Total completed payout amount in paise" },
+        "lifetimeEarnedPaise": { "type": "integer", "description": "Total lifetime approved milestone earnings in paise" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last wallet mutation" }
+      },
+      "required": ["availablePaise", "pendingWithdrawalPaise", "paidTotalPaise"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Creator payout withdrawal request processed by admins",
+      "type": "object",
+      "properties": {
+        "creatorUid": { "type": "string", "description": "Firebase Auth UID of the creator" },
+        "amountPaise": { "type": "integer", "description": "Requested withdrawal amount in paise" },
+        "payoutMethod": { "type": "string", "description": "Payout rail (UPI or BANK)" },
+        "payoutDestination": { "type": "string", "description": "UPI handle or bank payout reference" },
+        "status": { "type": "string", "description": "Payout status (pending_approval, paid, rejected)" },
+        "reason": { "type": "string", "description": "Optional rejection reason" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when withdrawal was requested" },
+        "reviewedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when withdrawal was processed" }
+      },
+      "required": ["creatorUid", "amountPaise", "payoutMethod", "payoutDestination", "status", "createdAt"]
+    },
+    "RewardTransaction": {
+      "title": "RewardTransaction",
+      "description": "Immutable financial audit log entry for every pool reservation, reward approval, rejection, and withdrawal",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "description": "Transaction event type" },
+        "creatorUid": { "type": "string", "description": "Creator Firebase Auth UID" },
+        "reelId": { "type": "string", "description": "Associated Reel ID if applicable" },
+        "withdrawalId": { "type": "string", "description": "Associated withdrawal ID if applicable" },
+        "amountPaise": { "type": "integer", "description": "Transaction amount in paise" },
+        "actorUid": { "type": "string", "description": "UID of the creator or admin initiating the transaction" },
+        "note": { "type": "string", "description": "Human-readable audit note" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of transaction" }
+      },
+      "required": ["type", "creatorUid", "amountPaise", "actorUid", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/conversations/{conversationId}": {
+      "schema": "Conversation",
+      "description": "Private direct message conversations"
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": "DirectMessage",
+      "description": "Individual messages in a direct conversation"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Public user accounts searchable by username"
+    },
+    "/users/{userId}/following/{followingId}": {
+      "schema": "FollowingRecord",
+      "description": "Per-user followed accounts subcollection driving real-time Following status and counts"
+    },
+    "/users/{userId}/blocked/{blockedUserId}": {
+      "schema": "BlockedUserRecord",
+      "description": "Per-user blocked accounts enforcing server-side post hiding and profile interaction denial"
+    },
+    "/users/{userId}/posts/{postId}": {
+      "schema": "UserPost",
+      "description": "User posts subcollection guarded by Firestore blocking rules"
+    },
+    "/users/{userId}/fcmTokens/{tokenId}": {
+      "schema": "FcmTokenRegistration",
+      "description": "Authenticated user's registered FCM device tokens and topic preferences"
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": "UserNotification",
+      "description": "Real-time per-user notification feed for likes, comments, and follows"
+    },
+    "/users/{userId}/likedPosts/{postId}": {
+      "schema": "PostLikeState",
+      "description": "Per-user real-time liked boolean state for posts"
+    },
+    "/users/{userId}/creatorRewards/{reelId}": {
+      "schema": "CreatorReward",
+      "description": "Credited creator milestone rewards readable by the creator and admins, written strictly by Cloud Functions"
+    },
+    "/users/{userId}/wallet/{walletDocId}": {
+      "schema": "WalletSummary",
+      "description": "Server-managed creator wallet balances readable by owner and admins, written strictly by Cloud Functions"
+    },
+    "/posts/{postId}": {
+      "schema": "PostLikeCounter",
+      "description": "Real-time aggregate post like counters"
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": "PostComment",
+      "description": "Real-time comments persisted on posts"
+    },
+    "/stories/{storyId}": {
+      "schema": "EphemeralStory",
+      "description": "Ephemeral 15-second stories expiring automatically after 24 hours via Firestore TTL on expiresAt"
+    },
+    "/stories/{storyId}/reactions/{reactionId}": {
+      "schema": "StoryReaction",
+      "description": "Quick emoji reactions on ephemeral stories saved by authenticated viewers"
+    },
+    "/liveStreams/{liveStreamId}": {
+      "schema": "LiveStream",
+      "description": "Real-time live video broadcast sessions"
+    },
+    "/liveStreams/{liveStreamId}/comments/{commentId}": {
+      "schema": "LiveComment",
+      "description": "Real-time viewer comments and heart reactions on a live video broadcast"
+    },
+    "/hashtagPosts/{postId}": {
+      "schema": "HashtagPost",
+      "description": "Discoverable posts indexed by normalized hashtags for Explore hashtag search queries"
+    },
+    "/admins/{adminId}": {
+      "schema": "AdminUser",
+      "description": "Admin authorization docs readable only by the matching authenticated admin"
+    },
+    "/reels/{reelId}": {
+      "schema": "CreatorReel",
+      "description": "Creator Reels with server-verified eligible view counts and reward statuses"
+    },
+    "/rewardRequests/{requestId}": {
+      "schema": "RewardRequest",
+      "description": "Pending and reviewed milestone reward requests readable by the requesting creator and admins"
+    },
+    "/rewardPool/{poolId}": {
+      "schema": "RewardPool",
+      "description": "Ad revenue reward pool readable only by admins and mutated strictly by Cloud Functions"
+    },
+    "/withdrawalRequests/{withdrawalId}": {
+      "schema": "WithdrawalRequest",
+      "description": "Creator payout withdrawal requests readable by the creator and admins, written strictly by Cloud Functions"
+    },
+    "/rewardTransactions/{txId}": {
+      "schema": "RewardTransaction",
+      "description": "Immutable financial transaction audit ledger readable by the creator (own entries) and admins"
+    }
+  }
+}
